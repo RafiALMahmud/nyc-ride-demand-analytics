@@ -75,3 +75,11 @@ Summing hourly `net_pickups` within each time-of-day window gives these largest 
 | 17:00–19:59 | LaGuardia Airport | 26,507 | Outside of NYC | -151,247 |
 | 22:00–23:59 | LaGuardia Airport | 55,103 | Outside of NYC | -144,858 |
 | 00:00–02:59 | JFK Airport | 30,896 | Outside of NYC | -131,077 |
+
+## Recommendations
+
+<!-- DRAFT - to be rewritten by the author -->
+
+Move supply from zone LaGuardia Airport (net_pickups -53,656) to zone Clinton East (net_pickups 14,804) between hour 07:00 and hour 09:59.
+
+Move supply from zone Crown Heights North (net_pickups -8,429) to zone LaGuardia Airport (net_pickups 55,103) between hour 22:00 and hour 23:59.
