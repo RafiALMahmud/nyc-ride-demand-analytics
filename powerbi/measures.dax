@@ -1,0 +1,7 @@
+Trips = SUM(mv_demand[trips])
+
+Avg Fare = DIVIDE(SUM(mv_demand[fare_sum]), [Trips])
+
+Avg Duration (min) = DIVIDE(SUM(mv_demand[seconds_sum]), [Trips]) / 60
+
+Net Pickups = SUM(mv_net_flow[net_pickups])
