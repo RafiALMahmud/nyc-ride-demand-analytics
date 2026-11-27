@@ -55,6 +55,7 @@ WITH windows(window_name, first_hr, last_hr) AS (
     FROM windows w
     JOIN mv_net_flow n ON n.hr BETWEEN w.first_hr AND w.last_hr
     LEFT JOIN zones z ON z.location_id = n.location_id
+    WHERE n.location_id NOT IN (264, 265)
     GROUP BY w.window_name, n.location_id, z.borough, z.zone
 ), positive AS (
     SELECT window_name,
@@ -63,6 +64,7 @@ WITH windows(window_name, first_hr, last_hr) AS (
            borough,
            zone,
            net_pickups,
+           ROUND(net_pickups::NUMERIC / 30, 1) AS approx_per_day,
            ROW_NUMBER() OVER (
                PARTITION BY window_name ORDER BY net_pickups DESC, location_id
            ) AS flow_rank
@@ -75,13 +77,15 @@ WITH windows(window_name, first_hr, last_hr) AS (
            borough,
            zone,
            net_pickups,
+           ROUND(net_pickups::NUMERIC / 30, 1) AS approx_per_day,
            ROW_NUMBER() OVER (
                PARTITION BY window_name ORDER BY net_pickups ASC, location_id
            ) AS flow_rank
     FROM window_zone
     WHERE net_pickups < 0
 )
-SELECT window_name, flow_direction, flow_rank, location_id, borough, zone, net_pickups
+SELECT window_name, flow_direction, flow_rank, location_id, borough, zone,
+       net_pickups, approx_per_day
 FROM (
     SELECT * FROM positive
     UNION ALL

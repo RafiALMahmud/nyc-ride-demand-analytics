@@ -65,19 +65,22 @@ Average fare and trip duration use the sum divided by trip count within each pic
 | Queens | 4,735,449 | 31.24 | 22.08 |
 | Staten Island | 331,072 | 22.40 | 15.77 |
 
-Summing hourly `net_pickups` within each time-of-day window gives these largest positive and negative zone totals:
+EWR and N/A are unmapped or out-of-area pickup categories with very few trips.
 
-| Window | Largest positive zone | Net pickups | Largest negative zone | Net pickups |
-|---|---|---:|---|---:|
-| 07:00–09:59 | Clinton East | 14,804 | Outside of NYC | -101,501 |
-| 17:00–19:59 | LaGuardia Airport | 26,507 | Outside of NYC | -151,247 |
-| 22:00–23:59 | LaGuardia Airport | 55,103 | Outside of NYC | -144,858 |
-| 00:00–02:59 | JFK Airport | 30,896 | Outside of NYC | -131,077 |
+Summing hourly `net_pickups` within each time-of-day window gives these largest positive and negative zone totals, excluding catch-all locations 264 and 265:
 
+| Window | Largest positive zone | Net pickups | Approx. per day | Largest negative zone | Net pickups | Approx. per day |
+|---|---|---:|---:|---|---:|---:|
+| 07:00-09:59 | Clinton East | 14,804 | 493.5 | LaGuardia Airport | -53,656 | -1,788.5 |
+| 17:00-19:59 | LaGuardia Airport | 26,507 | 883.6 | Newark Airport (EWR) | -24,131 | -804.4 |
+| 22:00-23:59 | LaGuardia Airport | 55,103 | 1,836.8 | Crown Heights North | -8,429 | -281.0 |
+| 00:00-02:59 | JFK Airport | 30,896 | 1,029.9 | Crown Heights North | -10,413 | -347.1 |
+
+Net pickups is pickups minus dropoffs, so a positive zone sends out more rides than it receives and supply drains, while a negative zone receives more than it sends and supply builds up. These are September totals mixing weekdays and weekends; the per-day values divide each total by 30.
 ## Recommendations
 
 <!-- DRAFT - to be rewritten by the author -->
 
-Move supply from zone LaGuardia Airport (net_pickups -53,656) to zone Clinton East (net_pickups 14,804) between hour 07:00 and hour 09:59.
+Between 07:00 and 09:59, LaGuardia Airport built supply with September net pickups of -53,656 (about -1,788.5 per day), while Clinton East drained supply at 14,804 (about 493.5 per day). Dispatchers could use vehicles accumulating at LaGuardia Airport to cover the morning demand in Clinton East.
 
-Move supply from zone Crown Heights North (net_pickups -8,429) to zone LaGuardia Airport (net_pickups 55,103) between hour 22:00 and hour 23:59.
+Between 22:00 and 23:59, Crown Heights North built supply with September net pickups of -8,429 (about -281.0 per day), while LaGuardia Airport drained supply at 55,103 (about 1,836.8 per day). Late-evening dispatch could stage accumulating vehicles in Crown Heights North to support airport demand.
