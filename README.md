@@ -30,9 +30,9 @@ Run `sql/04_analysis.sql` for the window-function analyses and `sql/05_findings.
 
 Add the report images at these paths when available:
 
-![Page 1: demand overview](/screenshots/page-1.png)
+![Page 1: demand overview](screenshots/page-1.png)
 
-![Page 2: net flow](/screenshots/page-2.png)
+![Page 2: net flow](screenshots/page-2.png)
 
 Power BI model and layout instructions are in [powerbi/SETUP.md](powerbi/SETUP.md).
 
