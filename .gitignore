@@ -1,3 +1,8 @@
 data/*.parquet
 data/*.csv
 powerbi/export/
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+__pycache__/
+.env
+*.pyc

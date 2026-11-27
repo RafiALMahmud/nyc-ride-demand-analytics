@@ -14,7 +14,7 @@ The trip source is the NYC TLC High Volume FHV Parquet release for September 202
 
 ## How to run
 
-Install PostgreSQL and Python, create the local `tlc` database, and place the two source files in `data/`. In PowerShell, set `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` for that database, then install the Python dependencies and run the SQL and loader in order:
+Install PostgreSQL and Python, create the local `tlc` database, and place the two source files in `data/`. Copy `.env.example` to `.env` as a local reference, then set `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` in the active PowerShell process; PowerShell does not load `.env` automatically. Keep real credentials in the ignored `.env` file or the shell, not in Git. Then install the Python dependencies and run the SQL and loader in order:
 
 ```powershell
 python -m pip install -r requirements.txt
