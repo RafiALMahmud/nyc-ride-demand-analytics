@@ -9,7 +9,6 @@ RUN pip install --no-cache-dir -r /app/requirements.txt \
     && useradd --create-home --uid 10001 appuser
 COPY ops_report /app/ops_report
 COPY data/sample /app/data/sample
-COPY data/taxi_zone_lookup.csv /app/data/taxi_zone_lookup.csv
 USER appuser
 
 EXPOSE 8000

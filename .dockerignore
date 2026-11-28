@@ -2,7 +2,6 @@
 **/__pycache__
 **/*.pyc
 data/*.parquet
-data/*.csv
-!data/taxi_zone_lookup.csv
 data/sample/*
 !data/sample/*.parquet
+!data/sample/*.csv

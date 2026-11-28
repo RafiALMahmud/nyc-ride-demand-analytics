@@ -12,7 +12,7 @@ from psycopg2.extras import execute_values
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_PATH = ROOT / "data" / "sample" / "fhvhv_tripdata_2026-09_sample.parquet"
-ZONES_PATH = ROOT / "data" / "taxi_zone_lookup.csv"
+ZONES_PATH = ROOT / "data" / "sample" / "taxi_zone_lookup.csv"
 TRIP_FIELDS = (
     "hvfhs_license_num", "pickup_datetime", "dropoff_datetime", "PULocationID",
     "DOLocationID", "trip_miles", "trip_time", "base_passenger_fare", "tips", "driver_pay",
