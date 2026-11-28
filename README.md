@@ -83,15 +83,15 @@ The report reads daily trips from `trips` and zone names from `zones`, stores ea
 
 ### Run locally
 
-Install the pinned dependencies, set `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` in the shell, then run the report and API:
+Install the pinned dependencies. Put the five PostgreSQL settings in the ignored repository `.env`; the scripts load it automatically. Then run from `ops_report/`:
 
 ```powershell
-python -m pip install -r ops_report/requirements.txt
-python -m ops_report.kpis --date 2026-09-30 --output ops_report/report.json
-uvicorn ops_report.api:app --reload
+python -m pip install -r requirements.txt
+python kpis.py --date 2026-09-15
+uvicorn api:app --reload
 ```
 
-Omit `--date` to use the latest pickup date in the database. The command creates `ops_daily_summary` when needed and can be rerun safely.
+Omit `--date` to use the latest pickup date in the database. The command creates `ops_daily_summary` when needed and can be rerun safely. Save a JSON file with `python kpis.py --date 2026-09-15 --output report.json`.
 
 ### Run in Docker
 
@@ -172,6 +172,16 @@ Example response from the loaded September 30 data:
 ### GitHub Actions
 
 The workflow runs daily at 02:00 UTC and can also be started with `workflow_dispatch`. It runs the tests, starts a temporary PostgreSQL service, loads the checked-in sample, reports its latest date (September 30), and uploads the JSON. A separate job builds the Docker image.
+
+### Validation screenshots
+
+The manually dispatched run completed both jobs and uploaded the JSON artifact.
+
+![Successful GitHub Actions run](screenshots/ops-report/actions-run.png)
+
+![FastAPI documentation page](screenshots/ops-report/api-docs.png)
+
+![September 30 JSON report response](screenshots/ops-report/api-report.json.png)
 
 ### Recommendations
 

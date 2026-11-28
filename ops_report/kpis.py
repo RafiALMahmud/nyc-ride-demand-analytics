@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import psycopg2
+from dotenv import load_dotenv
 from psycopg2.extras import Json
 
 
@@ -23,6 +24,7 @@ class Metric:
 
 
 def connect() -> psycopg2.extensions.connection:
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     missing = [name for name in REQUIRED_ENV if not os.environ.get(name)]
     if missing:
         raise RuntimeError("Missing PostgreSQL environment variables: " + ", ".join(missing))

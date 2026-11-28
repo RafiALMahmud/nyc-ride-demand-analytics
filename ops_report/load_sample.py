@@ -7,6 +7,7 @@ from typing import Any
 
 import pyarrow.parquet as pq
 import psycopg2
+from dotenv import load_dotenv
 from psycopg2.extras import execute_values
 
 
@@ -20,6 +21,7 @@ TRIP_FIELDS = (
 
 
 def database_connection() -> psycopg2.extensions.connection:
+    load_dotenv(ROOT / ".env")
     required = ("PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD")
     missing = [name for name in required if not os.environ.get(name)]
     if missing:
