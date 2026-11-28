@@ -1,0 +1,60 @@
+name: Daily ops report
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  daily-report:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: riderdemand
+          POSTGRES_USER: riderdemand
+          POSTGRES_PASSWORD: riderdemand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U riderdemand -d riderdemand"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGDATABASE: riderdemand
+      PGUSER: riderdemand
+      PGPASSWORD: riderdemand
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r ops_report/requirements.txt
+      - name: Run tests
+        run: python -m pytest ops_report/tests
+      - name: Load sample parquet and zone lookup
+        run: python -m ops_report.load_sample
+      - name: Compute daily report
+        run: python -m ops_report.kpis --output ops_report/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-ops-report
+          path: ops_report/report.json
+          if-no-files-found: error
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ops_report/Dockerfile
+          push: false
+          tags: riderdemand-ops-report:ci

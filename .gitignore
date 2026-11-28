@@ -6,3 +6,5 @@ powerbi/export/
 __pycache__/
 .env
 *.pyc
+!data/sample/
+!data/sample/*.parquet

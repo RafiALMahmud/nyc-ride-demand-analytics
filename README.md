@@ -77,7 +77,103 @@ Summing hourly `net_pickups` within each time-of-day window gives these largest 
 | 00:00-02:59 | JFK Airport | 30,896 | 1,029.9 | Crown Heights North | -10,413 | -347.1 |
 
 Net pickups is pickups minus dropoffs, so a positive zone sends out more rides than it receives and supply drains, while a negative zone receives more than it sends and supply builds up. These are September totals mixing weekdays and weekends; the per-day values divide each total by 30.
-## Recommendations
+## Automated daily ops report
+
+The report reads daily trips from `trips` and zone names from `zones`, stores each KPI in `ops_daily_summary`, and serves the stored results through FastAPI. It computes hourly demand, averages, zone rankings, borough shares, and comparisons with the prior day and same weekday last week. Wait time and supply gaps are included only when request timestamps exist.
+
+### Run locally
+
+Install the pinned dependencies, set `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` in the shell, then run the report and API:
+
+```powershell
+python -m pip install -r ops_report/requirements.txt
+python -m ops_report.kpis --date 2026-09-30 --output ops_report/report.json
+uvicorn ops_report.api:app --reload
+```
+
+Omit `--date` to use the latest pickup date in the database. The command creates `ops_daily_summary` when needed and can be rerun safely.
+
+### Run in Docker
+
+From `ops_report/`, copy `.env.example` to `.env` and set a local password. Start the API and PostgreSQL, load the checked-in 50,000-row sample, then compute its report:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose run --rm api python -m ops_report.load_sample
+docker compose run --rm api python -m ops_report.kpis
+```
+
+The API listens on port 8000. The sample file is derived from the real September source and has rows from September 1 through 30. The report command defaults to September 30, the latest date in the sample.
+
+### Endpoints
+
+`GET /health` checks the API process. `GET /report/latest` returns the latest stored report. `GET /report/2026-09-30` selects a date, and `GET /report/2026-09-30/zones?limit=10` returns pickup and dropoff rankings. A date without a stored report returns 404.
+
+Example response from the loaded September 30 data:
+
+```json
+{
+  "report_date": "2026-09-30",
+  "total_trips": 676883,
+  "trips_per_hour": [
+    {"hour": 0, "trips": 17508},
+    {"hour": 1, "trips": 10243},
+    {"hour": 2, "trips": 6538},
+    {"hour": 3, "trips": 5606},
+    {"hour": 4, "trips": 7844},
+    {"hour": 5, "trips": 13039},
+    {"hour": 6, "trips": 22681},
+    {"hour": 7, "trips": 37459},
+    {"hour": 8, "trips": 43832},
+    {"hour": 9, "trips": 35678},
+    {"hour": 10, "trips": 29445},
+    {"hour": 11, "trips": 27543},
+    {"hour": 12, "trips": 28140},
+    {"hour": 13, "trips": 30095},
+    {"hour": 14, "trips": 34693},
+    {"hour": 15, "trips": 34270},
+    {"hour": 16, "trips": 35119},
+    {"hour": 17, "trips": 39443},
+    {"hour": 18, "trips": 40273},
+    {"hour": 19, "trips": 40307},
+    {"hour": 20, "trips": 36956},
+    {"hour": 21, "trips": 35911},
+    {"hour": 22, "trips": 34597},
+    {"hour": 23, "trips": 29663}
+  ],
+  "peak_hour": 8,
+  "avg_trip_distance": 5.01,
+  "avg_trip_time_seconds": 1296.95,
+  "avg_base_passenger_fare": 29.57,
+  "avg_driver_pay": 22.87,
+  "avg_wait_time_seconds": null,
+  "wait_time_available": false,
+  "top_pickup_zones": [
+    {"location_id": 138, "zone": "LaGuardia Airport", "borough": "Queens", "trips": 15130}
+  ],
+  "top_dropoff_zones": [
+    {"location_id": 265, "zone": "Outside of NYC", "borough": "N/A", "trips": 34705}
+  ],
+  "borough_share": [
+    {"borough": "Bronx", "trips": 94624, "share": 0.139794},
+    {"borough": "Brooklyn", "trips": 171155, "share": 0.252858},
+    {"borough": "Manhattan", "trips": 249411, "share": 0.36847},
+    {"borough": "N/A", "trips": 44, "share": 0.000065},
+    {"borough": "Queens", "trips": 149992, "share": 0.221592},
+    {"borough": "Staten Island", "trips": 11657, "share": 0.017222}
+  ],
+  "day_over_day_change": {"current": 676883, "previous": 634028, "change_pct": 6.76},
+  "same_weekday_last_week_change": {"current": 676883, "previous": 665209, "change_pct": 1.75},
+  "supply_gaps": []
+}
+```
+
+### GitHub Actions
+
+The workflow runs daily at 02:00 UTC and can also be started with `workflow_dispatch`. It runs the tests, starts a temporary PostgreSQL service, loads the checked-in sample, reports its latest date (September 30), and uploads the JSON. A separate job builds the Docker image.
+
+### Recommendations
 
 <!-- DRAFT - to be rewritten by the author -->
 
